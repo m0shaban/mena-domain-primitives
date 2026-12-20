@@ -73,6 +73,12 @@ describe("MENA GeoRegion & ambiguity-safe E.164 PhoneNumber", () => {
     assert.equal(sa.e164, "+966501234567");
 
     assert.equal(resolveMenaPhone("N/A").status, "invalid");
+    // Goldfish regression tests: truncated trunk-zero, +010 fallthrough, all-zero, and valid landlines
+    assert.equal(resolveMenaPhone("+20 0101234567").status, "invalid");
+    assert.equal(resolveMenaPhone("+01012345678").status, "invalid");
+    assert.equal(resolveMenaPhone("00000000", "KW").status, "invalid");
+    assert.equal(resolveMenaPhone("+971 4 333 4444").e164, "+97143334444");
+    assert.equal(resolveMenaPhone("+20 2 2735 1234").e164, "+20227351234");
   });
 });
 

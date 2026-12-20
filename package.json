@@ -1,6 +1,6 @@
 {
   "name": "mena-domain-primitives",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency TypeScript DDD primitives for MENA & GCC systems: integer minor-unit Money (2- and 3-decimal currencies like EGP/SAR/AED/KWD/BHD), ambiguity-safe E.164 PhoneNumber, Arabic/English company & person normalizer, account deduplicator, and MCP server",
   "type": "module",
   "main": "./dist/index.js",
@@ -12,6 +12,7 @@
     }
   },
   "bin": {
+    "mena-domain-primitives": "./dist/mcpServer.js",
     "mena-domain-primitives-mcp": "./dist/mcpServer.js"
   },
   "files": [

@@ -21,15 +21,16 @@ export interface ResolvedPhone {
   readonly reason?: string;
 }
 
+// Supports both mobile and major landlines (EG 8-10, AE 8-9, JO 8-9, SA 9, KW/QA/BH/OM 8)
 const CALLING_CODE_TABLE: ReadonlyArray<readonly [string, MenaRegionCode, number, number]> = [
   ["966", "SA", 9, 9],
-  ["971", "AE", 9, 9],
+  ["971", "AE", 8, 9],
   ["965", "KW", 8, 8],
   ["974", "QA", 8, 8],
   ["973", "BH", 8, 8],
   ["968", "OM", 8, 8],
-  ["962", "JO", 9, 9],
-  ["20", "EG", 10, 10],
+  ["962", "JO", 8, 9],
+  ["20", "EG", 8, 10],
 ];
 
 /** Resolve a raw Arabic/Western phone string into canonical E.164 with ambiguity safety. */
@@ -46,8 +47,8 @@ export function resolveMenaPhone(
   }
 
   let digits = western.replace(/[^\d+]/g, "");
-  const hasPlus = digits.startsWith("+");
-  if (hasPlus) {
+  const explicitInternational = digits.startsWith("+") || digits.startsWith("00");
+  if (digits.startsWith("+")) {
     digits = digits.slice(1).replace(/\+/g, "");
   } else if (digits.startsWith("00")) {
     digits = digits.slice(2).replace(/\+/g, "");
@@ -55,17 +56,25 @@ export function resolveMenaPhone(
     digits = digits.replace(/\+/g, "");
   }
 
-  if (!digits || digits.length < 8 || digits.length > 15) {
-    return { status: "invalid", reason: `Invalid phone digit length (${digits.length}).` };
+  if (!digits || digits.length < 8 || digits.length > 15 || /^0+$/.test(digits)) {
+    return { status: "invalid", reason: `Invalid phone digit length or all-zero input (${digits.length}).` };
   }
 
   // 1. Explicit international calling code
   for (const [cc, region, minLen, maxLen] of CALLING_CODE_TABLE) {
     if (digits.startsWith(cc)) {
       let national = digits.slice(cc.length);
-      // Tolerate common +20 010... trunk-zero typo
-      if (national.startsWith("0") && national.length === maxLen + 1) {
+      // Tolerate common +20 010... / +966 05... trunk-zero typo only when full length matches
+      if (national.startsWith("0") && national.length >= minLen + 1 && national.length <= maxLen + 1) {
         national = national.slice(1);
+      }
+      // Reject any remaining leading zero (e.g. truncated trunk-zero number)
+      if (national.startsWith("0")) {
+        return { status: "invalid", reason: `Truncated or invalid national number after +${cc}.` };
+      }
+      // Egyptian mobile prefixes (10/11/12/15) must always be exactly 10 digits (never 9)
+      if (region === "EG" && /^1[0125]/.test(national) && national.length !== 10) {
+        return { status: "invalid", reason: `Truncated Egyptian mobile number after +20 (${national.length} digits).` };
       }
       if (national.length >= minLen && national.length <= maxLen) {
         return {
@@ -77,6 +86,11 @@ export function resolveMenaPhone(
         };
       }
     }
+  }
+
+  // Never fall through to local domestic rules when explicit '+' or '00' international prefix was supplied
+  if (explicitInternational) {
+    return { status: "invalid", reason: "Unrecognized or malformed international MENA phone number." };
   }
 
   // 2. Unambiguous Egyptian local mobile: 010 / 011 / 012 / 015 (11 digits)
@@ -111,7 +125,7 @@ export function resolveMenaPhone(
     };
   }
 
-  // 4. Local numbers with explicit regionHint (KW/QA/BH/OM 8 digits, JO 07xxxxxxxx 10 digits)
+  // 4. Local numbers with explicit regionHint (JO 07xxxxxxxx 10 digits, KW/QA/BH/OM 8 digits non-zero start)
   if (regionHint === "JO" && /^07[789]\d{7}$/.test(digits)) {
     const national = digits.slice(1);
     return {
@@ -122,7 +136,7 @@ export function resolveMenaPhone(
       regionCode: "JO",
     };
   }
-  if (regionHint && ["KW", "QA", "BH", "OM"].includes(regionHint) && digits.length === 8) {
+  if (regionHint && ["KW", "QA", "BH", "OM"].includes(regionHint) && /^[1-9]\d{7}$/.test(digits)) {
     const ccMap: Record<string, string> = { KW: "965", QA: "974", BH: "973", OM: "968" };
     const cc = ccMap[regionHint]!;
     return {
