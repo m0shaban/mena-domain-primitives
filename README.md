@@ -6,6 +6,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#installation)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-purple.svg)](#mcp-server)
+[![m0shaban/mena-domain-primitives MCP server](https://glama.ai/mcp/servers/m0shaban/mena-domain-primitives/badges/score.svg)](https://glama.ai/mcp/servers/m0shaban/mena-domain-primitives)
 
 **Zero-dependency TypeScript DDD primitives** built for MENA & GCC enterprise software, ERP/CRM integrations, and AI agents — plus a built-in **Model Context Protocol (MCP)** stdio server.
 
