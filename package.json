@@ -1,0 +1,57 @@
+{
+  "name": "mena-domain-primitives",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript DDD primitives for MENA & GCC systems: integer minor-unit Money (2- and 3-decimal currencies like EGP/SAR/AED/KWD/BHD), ambiguity-safe E.164 PhoneNumber, Arabic/English company & person normalizer, account deduplicator, and MCP server",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "mena-domain-primitives-mcp": "./dist/mcpServer.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:test": "tsc -p tsconfig.json --outDir ./dist-test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/tests/*.test.js",
+    "clean": "node -e \"for (const d of ['dist','dist-test']) require('fs').rmSync(d, { recursive: true, force: true })\""
+  },
+  "keywords": [
+    "mena",
+    "gcc",
+    "arabic",
+    "typescript",
+    "ddd",
+    "value-objects",
+    "money",
+    "e164",
+    "phone-number",
+    "deduplication",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "author": "Mohamed Shaban <m.shaban@nisronix.com> (https://nisronix.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/m0shaban/mena-domain-primitives#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/m0shaban/mena-domain-primitives.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
